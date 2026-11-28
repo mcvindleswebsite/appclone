@@ -61,6 +61,8 @@ const createConfig = async (): Promise<NextConfig> => ({
   env: {
     NEXT_PUBLIC_APP_VERSION: `1.0.${await getCommitCount()}`,
   },
+  // /fl serves the password-locked FL Studio course, a single static page in public/fl.
+  rewrites: async () => [{ source: "/fl", destination: "/fl/index.html" }],
 });
 
 export default createConfig;
