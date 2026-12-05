@@ -25,7 +25,7 @@ const PRICES: Record<string, { input: number; output: number; cacheRead: number 
 const HAIKU_LONG = { input: 0.5, output: 2.5, cacheRead: 0.05 };
 
 /** What one response cost, from the usage the API reports. */
-const costOf = (model: string, usage: Anthropic.Beta.BetaUsage) => {
+export const costOf = (model: string, usage: Anthropic.Beta.BetaUsage) => {
   const fresh = usage.input_tokens;
   const read = usage.cache_read_input_tokens ?? 0;
   const hour = usage.cache_creation?.ephemeral_1h_input_tokens ?? usage.cache_creation_input_tokens ?? 0;

@@ -1,0 +1,704 @@
+/*
+ * /dig: a dig down through soil. The page is the ground, and it tints from loam brown to a
+ * deep violet core as the depth dial goes further out. The four tier colors (moss, ochre,
+ * amethyst, magma) mark how far each pick is from his library: on the depth bar, the legend,
+ * group headings and each card's left edge.
+ *
+ * globals.css locks html/body to the viewport for the iPod home page; undo that here so the
+ * page scrolls (same approach as /lyrics). The root background follows the depth so overscroll
+ * and the iPhone status bar match.
+ */
+html:has(.dg),
+html:has(.dg) body {
+  height: auto;
+  min-height: 100%;
+  width: 100%;
+  background-color: #2f2420 !important;
+  transition: background-color 700ms ease;
+}
+html:has(.dg) {
+  overflow-x: clip;
+  overflow-y: auto;
+}
+html:has(.dg) body {
+  overflow: visible;
+}
+html:has(.dg[data-depth="0"]),
+html:has(.dg[data-depth="0"]) body {
+  background-color: #3b2d22 !important;
+}
+html:has(.dg[data-depth="2"]),
+html:has(.dg[data-depth="2"]) body {
+  background-color: #261f2b !important;
+}
+html:has(.dg[data-depth="3"]),
+html:has(.dg[data-depth="3"]) body {
+  background-color: #1f1533 !important;
+}
+
+.dg {
+  --soil: #2f2420;
+  --bone: #f2e9da;
+  --dust: #bcae97;
+  --seam: rgb(242 233 218 / 0.15);
+  --raise: rgb(242 233 218 / 0.06);
+  --ink: #1d1511;
+  --danger: #ff9b8a;
+  --t-next: #9cc5a1;
+  --t-deep: #e8b04b;
+  --t-under: #ab8df2;
+  --t-left: #ff6f9c;
+  --tier: var(--dust);
+
+  min-height: 100dvh;
+  padding: 0 max(20px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background-color: var(--soil);
+  transition: background-color 700ms ease;
+  color: var(--bone);
+  font-family: var(--font-dig-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.dg[data-depth="0"] {
+  --soil: #3b2d22;
+}
+.dg[data-depth="2"] {
+  --soil: #261f2b;
+}
+.dg[data-depth="3"] {
+  --soil: #1f1533;
+}
+.dg > * {
+  max-width: 640px;
+  margin-inline: auto;
+}
+:where(.dg) :is(p, h1, h2, h3) {
+  margin: 0;
+}
+:where(.dg) p + p {
+  margin-top: 8px;
+}
+:where(.dg) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:where(.dg) button:disabled {
+  cursor: default;
+}
+.dg :focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+
+[data-tier="next_door"] {
+  --tier: var(--t-next);
+}
+[data-tier="deep_cut"] {
+  --tier: var(--t-deep);
+}
+[data-tier="underground"] {
+  --tier: var(--t-under);
+}
+[data-tier="left_field"] {
+  --tier: var(--t-left);
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.dg-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(env(safe-area-inset-top) + 14px) 0 12px;
+  background-color: var(--soil);
+  transition: background-color 700ms ease;
+  border-bottom: 1px solid var(--seam);
+}
+.dg-mark {
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.dg-mark-big {
+  font-size: 64px;
+  margin-bottom: 12px;
+}
+.dg-tabs {
+  display: flex;
+  gap: 4px;
+}
+.dg-tab {
+  background: none;
+  border: 0;
+  padding: 8px 8px;
+  font-size: 15px;
+  color: var(--dust);
+  border-bottom: 2px solid transparent;
+}
+.dg-tab[aria-current="page"] {
+  color: var(--bone);
+  border-bottom-color: var(--bone);
+}
+
+/* ---------------------------------------------------------------- type */
+
+.dg-hero {
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 400;
+  font-size: clamp(22px, 5.6vw, 30px);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin-bottom: 10px;
+}
+.dg-h2 {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dust);
+  margin-bottom: 10px;
+}
+.dg-dust {
+  color: var(--dust);
+}
+.dg-small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dg-block-line {
+  display: block;
+}
+.dg-song {
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dg-block {
+  margin-top: 28px;
+}
+.dg-empty {
+  margin-top: 48px;
+}
+.dg-empty .dg-cta {
+  margin-top: 20px;
+}
+
+/* ---------------------------------------------------------------- the depth dial */
+
+.dg-stops {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.dg-stop {
+  padding: 10px 4px;
+  border: 1px solid var(--seam);
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.dg-stop[aria-checked="true"] {
+  background: var(--bone);
+  color: var(--soil);
+  border-color: var(--bone);
+  font-weight: 600;
+}
+.dg-mix {
+  display: flex;
+  gap: 3px;
+  height: 36px;
+  margin-top: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dg-mix-seg {
+  flex-basis: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  background: var(--tier);
+  color: var(--ink);
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  transition: flex-grow 500ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.dg-mix-seg[data-zero] {
+  display: none;
+}
+.dg-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--dust);
+}
+@media (min-width: 560px) {
+  .dg-legend {
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+  }
+}
+.dg-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dg-legend li[data-empty] {
+  opacity: 0.45;
+}
+.dg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tier);
+}
+
+/* ---------------------------------------------------------------- controls */
+
+.dg-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -20px;
+  padding: 2px 20px;
+}
+.dg-chips::-webkit-scrollbar {
+  display: none;
+}
+.dg-chip {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid var(--seam);
+  border-radius: 999px;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dg-chip[aria-pressed="true"] {
+  background: var(--bone);
+  border-color: var(--bone);
+  color: var(--soil);
+  font-weight: 600;
+}
+
+.dg-field {
+  display: block;
+}
+.dg-field-label {
+  display: block;
+  font-size: 14px;
+  color: var(--dust);
+  margin-bottom: 6px;
+}
+.dg-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--seam);
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--bone);
+  font: inherit;
+  font-size: 16px;
+}
+.dg-input::placeholder {
+  color: var(--dust);
+  opacity: 0.75;
+}
+.dg-input:focus {
+  outline: 2px solid var(--bone);
+  outline-offset: 1px;
+}
+.dg-textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.dg-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 16px 0;
+}
+.dg-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.dg-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.dg-switch-track {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--seam);
+  transition: background-color 200ms;
+}
+.dg-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bone);
+  transition: transform 200ms;
+}
+.dg-switch input:checked + .dg-switch-track {
+  background: var(--t-left);
+}
+.dg-switch input:checked + .dg-switch-track::after {
+  transform: translateX(16px);
+}
+.dg-switch input:focus-visible + .dg-switch-track {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+
+.dg-seg {
+  display: inline-flex;
+  border: 1px solid var(--seam);
+  border-radius: 10px;
+  padding: 2px;
+}
+.dg-seg-btn {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+}
+.dg-seg-btn[aria-checked="true"] {
+  background: var(--bone);
+  color: var(--soil);
+  font-weight: 600;
+}
+
+.dg-cta {
+  display: block;
+  width: 100%;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bone);
+  color: var(--soil);
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.dg-cta:hover:not(:disabled) {
+  background: #fff;
+}
+.dg-cta:disabled {
+  opacity: 0.6;
+}
+.dg-cta + .dg-small {
+  margin-top: 10px;
+}
+.dg-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 15px;
+}
+
+/* ---------------------------------------------------------------- results */
+
+.dg-results {
+  margin-top: 40px;
+  scroll-margin-top: calc(env(safe-area-inset-top) + 72px);
+}
+.dg-note {
+  font-size: 17px;
+  line-height: 1.45;
+  padding-top: 20px;
+  border-top: 1px solid var(--seam);
+}
+.dg-group {
+  margin-top: 36px;
+}
+.dg-group-head {
+  margin-bottom: 4px;
+}
+.dg-group-title {
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--tier);
+}
+
+.dg-card,
+.dg-hole {
+  position: relative;
+  margin-top: 12px;
+  padding: 16px 16px 14px 20px;
+  border-radius: 14px;
+  background: var(--raise);
+}
+.dg-card::before,
+.dg-hole::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tier);
+}
+.dg-card-head {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+.dg-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.dg-art-blank {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tier) 22%, transparent);
+  color: var(--tier);
+  font-family: var(--font-dig-display), sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  text-transform: uppercase;
+}
+.dg-card-titles {
+  min-width: 0;
+}
+.dg-artist {
+  margin-top: 2px;
+  font-size: 15px;
+}
+.dg-year {
+  margin-left: 8px;
+  color: var(--dust);
+}
+.dg-tier-tag {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--tier);
+}
+.dg-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tier);
+  color: var(--ink);
+}
+.dg-why {
+  margin-top: 12px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.dg-thread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--dust);
+}
+.dg-lane {
+  padding: 1px 9px;
+  border: 1px solid var(--seam);
+  border-radius: 999px;
+}
+.dg-listen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dg-listen + p {
+  margin-top: 10px;
+}
+.dg-pill {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 1px solid var(--seam);
+  border-radius: 999px;
+  background: none;
+  color: var(--bone);
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.dg-pill:hover {
+  border-color: var(--bone);
+}
+.dg-pill-strong {
+  background: var(--bone);
+  border-color: var(--bone);
+  color: var(--soil);
+  font-weight: 600;
+}
+.dg-pill-danger {
+  color: var(--danger);
+}
+.dg-pill:disabled {
+  opacity: 0.5;
+}
+.dg-status {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--dust);
+}
+.dg-rate {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dg-rate-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 6px;
+  border: 1px solid var(--seam);
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+}
+.dg-rate-btn[aria-pressed="true"] {
+  background: var(--tier);
+  border-color: var(--tier);
+  color: var(--ink);
+  font-weight: 600;
+}
+.dg-foot {
+  margin-top: 40px;
+}
+
+/* ---------------------------------------------------------------- taste */
+
+.dg-drop {
+  padding: 24px 20px;
+  border: 1.5px dashed var(--seam);
+  border-radius: 16px;
+}
+.dg-drop[data-dragging] {
+  border-color: var(--bone);
+  background: var(--raise);
+}
+.dg-drop .dg-cta {
+  margin-top: 18px;
+}
+.dg-lane-card {
+  padding: 14px 0;
+  border-top: 1px solid var(--seam);
+}
+.dg-lane-card[data-weight="core"] .dg-song {
+  font-size: 18px;
+}
+.dg-busy {
+  padding: 18px 0;
+}
+.dg-block > .dg-cta {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- errors, lock */
+
+.dg-error {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 62px);
+  z-index: 9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--soil) 85%, var(--danger));
+  font-size: 15px;
+}
+.dg-error .dg-link {
+  margin: 0;
+  flex: none;
+}
+.dg-error-inline {
+  margin-top: 10px;
+  color: var(--danger);
+  font-size: 15px;
+}
+.dg-lock {
+  display: grid;
+  place-items: center;
+}
+.dg-lock-card {
+  width: 100%;
+  max-width: 360px;
+}
+.dg-lock-card .dg-field {
+  margin-top: 24px;
+}
+.dg-lock-card .dg-cta {
+  margin-top: 16px;
+}
+
+@media (max-width: 380px) {
+  .dg-stops {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dg-tab {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.dg),
+  html:has(.dg) body,
+  .dg,
+  .dg-top,
+  .dg-mix-seg,
+  .dg-switch-track,
+  .dg-switch-track::after {
+    transition: none;
+  }
+}
